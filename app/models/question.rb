@@ -8,7 +8,7 @@ class Question < ApplicationRecord
   validate :content_length
 
   def active_poll
-    polls.where(:isopen => true).first
+    polls.active.first
   end
 
 protected

@@ -5,11 +5,13 @@ class Poll < ApplicationRecord
 
   validates_associated :question
 
+  scope :active, -> { where(isopen: true) }
+
   after_create_commit :activate_question
   after_update_commit :deactivate_question
 
   def self.closeall(course)
-    Poll.joins(:question).where("polls.isopen = ? AND polls.question_id = questions.id AND questions.course_id = ?", true, course.id).update_all(isopen: false)
+    active.joins(:question).where(questions: { course_id: course.id }).update_all(isopen: false)
   end
 
   protected

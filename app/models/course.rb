@@ -11,7 +11,7 @@ class Course < ApplicationRecord
   has_many :cold_calls, dependent: :destroy
 
   def active_question
-    questions.joins([:polls]).where("polls.isopen = ?", true).first
+    questions.joins(:polls).merge(Poll.active).first
   end
 
   def attendance_taken?
@@ -50,7 +50,7 @@ class Course < ApplicationRecord
   end
 
   def active_poll
-    Poll.joins(:question).where("polls.isopen = ? AND polls.question_id = questions.id AND questions.course_id = ?", true, self.id).first
+    Poll.active.joins(:question).where(questions: { course_id: id }).first
   end
 
   def now?

@@ -1,14 +1,16 @@
 class CoursesController < ApplicationController
-  before_action :go_to_current_course, only: [:index]
   before_action :verify_course_enrollment, only: [:show, :open_attendance, :close_attendance, :attendance_report, :question_report]
   before_action :instructor_index, only: [:show]
   before_action :redirect_if_student, only: [:open_attendance, :close_attendance, :create_and_activate, :attendance_report, :question_report]
 
   def index
-    @courses ||= current_user.courses.to_a
+    @courses = current_user.courses.to_a
+    current = @courses.find(&:now?) unless current_user.admin?
+    return redirect_to course_path(current) if current
+
     course_ids = @courses.map(&:id)
-    @active_poll_course_ids = Question.joins(:polls)
-                                      .where(course_id: course_ids, polls: { isopen: true })
+    @active_poll_course_ids = Question.joins(:polls).merge(Poll.active)
+                                      .where(course_id: course_ids)
                                       .distinct.pluck(:course_id).to_set
     @student_counts = if current_user.student?
                         {}
@@ -157,14 +159,6 @@ class CoursesController < ApplicationController
   end
 
 private
-
-  def go_to_current_course
-    return if current_user.admin?
-
-    @courses = current_user.courses.to_a
-    current = @courses.find(&:now?)
-    redirect_to course_path(current) if current
-  end
 
   def instructor_index
     redirect_to course_questions_path(@course) if current_user.admin?

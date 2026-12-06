@@ -12,7 +12,7 @@ RSpec.feature "QuestionIndices", type: :feature do
       c.questions << q
       q.save!
       visit course_questions_path(c)
-      expect(page.text).to match(/Q1.*May \d{2}, 2026/im)
+      expect(page.text).to match(/Q1.*#{q.created_at.strftime("%b %d, %Y")}/im)
     end
   end
 end
