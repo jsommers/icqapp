@@ -12,7 +12,7 @@
             <%= link_to c.name, course_path(c), class: "text-primary text-decoration-none" %>
           </h3>
           <div class="d-flex gap-2">
-            <% if c.active_poll %>
+            <% if @active_poll_course_ids.include?(c.id) %>
               <span class="badge-status active shadow-sm border border-white">Poll Active</span>
             <% end %>
             <% if c.now? %>
@@ -29,7 +29,7 @@
           <% if !current_user.student? %>
             <div class="d-flex align-items-center text-muted small">
               <%= octicon "people", class: "me-2", height: 16 %>
-              <%= pluralize(c.students.count, "student") %>
+              <%= pluralize(@student_counts.fetch(c.id, 0), "student") %>
             </div>
           <% end %>
         </div>

@@ -5,7 +5,16 @@ class CoursesController < ApplicationController
   before_action :redirect_if_student, only: [:open_attendance, :close_attendance, :create_and_activate, :attendance_report, :question_report]
 
   def index
-    @courses = current_user.courses
+    @courses ||= current_user.courses.to_a
+    course_ids = @courses.map(&:id)
+    @active_poll_course_ids = Question.joins(:polls)
+                                      .where(course_id: course_ids, polls: { isopen: true })
+                                      .distinct.pluck(:course_id).to_set
+    @student_counts = if current_user.student?
+                        {}
+                      else
+                        Course.where(id: course_ids).joins(:students).group("courses.id").count
+                      end
   end
 
   def show
@@ -152,11 +161,9 @@ private
   def go_to_current_course
     return if current_user.admin?
 
-    current_user.courses.each do |c|
-      if c.now?
-        redirect_to course_path(c) and return
-      end
-    end
+    @courses = current_user.courses.to_a
+    current = @courses.find(&:now?)
+    redirect_to course_path(current) if current
   end
 
   def instructor_index
