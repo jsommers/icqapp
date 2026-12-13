@@ -7,46 +7,25 @@
       <%= @course.name %>
     </li>
   </ol>
-  <div class="card">
-    <div class="card-body">
-      <h5 class="card-title">
-        <%= @course.name %>
-      </h5>
-      <h6 class="card-subtitle">
-        <%= @course.daytime %>
-      </h6>
-    </div>
+  <div class="mb-4">
+    <h1 class="h3 fw-bold text-primary"><%= @course.name %></h1>
+    <p class="text-muted"><%= @course.daytime %></p>
+    <h2 class="h4">Past questions</h2>
   </div>
-  <table class="table">
-    <tr>
-      <th>QName</th>
-      <th>Question</th>
-      <th>Answer</th>
-      <th>Your Response(s)</th>
-      <th>Type</th>
-      <th>Date</th>
-    </tr>
-    <% @questions.each do |q| %>
-      <tr>
-        <td>
-          <%= q.qname %>
-        </td>
-        <td>
-          <%= q.content %>
-        </td>
-        <td>
-          <%= q.answer %>
-        </td>
-        <td>
-          <%= student_responses(q) %>
-        </td>
-        <td>
-          <%= octicon question_icon(q.type), :height => 32, :"aria-label" => question_type(q.type), :class => 'octicon', :alt => question_type(q.type) %>
-        </td>
-        <td>
-          <%= time_tag q.created_at.localtime, :format => "%Y/%m/%d" %>
-        </td>
-      </tr>
-    <% end %>
-  </table>
+  <% if @questions.empty? %>
+    <p class="floating-card text-muted">There are no questions yet.</p>
+  <% end %>
+  <% @questions.each do |q| %>
+    <article class="floating-card">
+      <h3 class="h5 fw-bold text-primary"><%= q.qname %></h3>
+      <p class="small text-muted"><%= question_type(q.type) %> &bull; <%= time_tag q.created_at.localtime, format: "%Y/%m/%d" %></p>
+      <div class="mb-3"><%= q.content %></div>
+      <dl class="mb-0">
+        <dt>Answer</dt>
+        <dd><%= q.answer.presence || "Not provided" %></dd>
+        <dt>Your Response(s)</dt>
+        <dd class="mb-0"><%= student_responses(q) %></dd>
+      </dl>
+    </article>
+  <% end %>
 </div>

@@ -35,7 +35,15 @@
     <%= form_with model: poll_response, method: :post, url: course_question_poll_poll_responses_path(course, question, poll), 
                   data: { action: "turbo:submit-start->poll-response#submitStart turbo:submit-end->poll-response#submitEnd" } do |f| %>
       <div class="mb-4">
-        <%= question_input(question, poll_response) %>
+        <% if question.type == "MultiChoiceQuestion" %>
+          <fieldset>
+            <legend class="fs-6 fw-semibold"><%= question.prompt %></legend>
+            <%= question_input(question, poll_response) %>
+          </fieldset>
+        <% else %>
+          <%= label_tag :response, question.prompt, class: "form-label fw-semibold" %>
+          <%= question_input(question, poll_response) %>
+        <% end %>
       </div>
       <%= f.button type: "submit", class: "btn btn-primary w-100 py-2 fw-bold d-flex align-items-center justify-content-center shadow-sm", 
                    data: { poll_response_target: "submitButton" } do %>

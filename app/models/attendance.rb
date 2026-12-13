@@ -11,6 +11,6 @@ class Attendance < ApplicationRecord
   protected
 
   def update_attendance
-    broadcast_replace_later_to 'attendance_channel', partial: 'courses/attendance_reload', target: 'attendance_checkin'
+    broadcast_replace_later_to course, :attendance, partial: 'courses/attendance_reload', target: 'attendance_checkin'
   end
 end

@@ -49,22 +49,10 @@ RSpec.describe PollResponsesController, type: :controller do
       sign_in s
       c = FactoryBot.create(:course)
       c.students << s
-      q = c.questions.create(:qname => "question", :type => "NumericQuestion", :content => "question content")
+      q = c.questions.create(:qname => "question", :type => "FreeResponseQuestion", :content => "question content")
       p = q.new_poll(:round => 1, :isopen => true)
       p.save!
-      p = double("poll")
-      pr = double("poll_response")
-      x = double('stuff')
-      expect(x).to receive(:find_by) { nil }
-      expect(p).to receive(:poll_responses) { x }
-      expect(p).to receive(:id) { 1 }
-      expect(p).to receive(:new_response) { pr }
-      expect(p).to receive(:isopen) { true }
-      expect(pr).to receive(:save) { nil }
-      expect(pr).to receive(:response=) { nil }
-      expect(Poll).to receive(:find).at_least(:once).with("1") { p }
-
-      post :create, :params => {:course_id => c.id, :question_id => q.id, :poll_id => p.id, :response => "1.0"}
+      post :create, :params => {:course_id => c.id, :question_id => q.id, :poll_id => p.id, :response => ""}
       expect(response).to have_http_status(:redirect)
       expect(response).to redirect_to(course_path(c))
       expect(PollResponse.count).to eq(0)

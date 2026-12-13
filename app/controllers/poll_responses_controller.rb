@@ -2,8 +2,8 @@ class PollResponsesController < ApplicationController
   before_action :verify_course_enrollment
 
   def create
-    @question = Question.find(params[:question_id])
-    @poll = Poll.find(params[:poll_id])
+    @question = @course.questions.find(params[:question_id])
+    @poll = @question.polls.find(params[:poll_id])
 
     if !@poll.isopen
       flash[:alert] = "Poll is not open"

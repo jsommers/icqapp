@@ -1,23 +1,20 @@
-<%= form_with model: [@course, @question] do |form| %>
-  <div class="field">
-    <%= form.label :qname, "Question text:" %>
-    <%= form.text_field :qname %>
+<%= form_with model: [@course, @question], class: "floating-card" do |form| %>
+  <h1 class="h4 fw-bold text-primary mb-4">Create a new question</h1>
+  <div class="mb-3">
+    <%= form.label :qname, "Question text", class: "form-label fw-semibold" %>
+    <%= form.text_field :qname, class: "form-control" %>
   </div>
-  <br/>
-  <div class="field">
-    <%= form.label :type, "Question type:" %>
-    <%= form.select :type, question_types %>
+  <div class="mb-3">
+    <%= form.label :type, "Question type", class: "form-label fw-semibold" %>
+    <%= form.select :type, question_types, {}, class: "form-select" %>
   </div>
-  <br/>
-  <div class="field">
-    <%= form.label :content %>
-    <%= form.rich_text_area :content %>
+  <div class="mb-3">
+    <%= form.label :content, class: "form-label fw-semibold" %>
+    <%= form.rich_text_area :content, class: "form-control" %>
   </div>
-  <br/>
-  <div class="field">
-    <%= form.label :answer, 'Answer:' %>
-    <%= form.text_field :answer %>
+  <div class="mb-4">
+    <%= form.label :answer, 'Answer', class: "form-label fw-semibold" %>
+    <%= form.text_field :answer, class: "form-control" %>
   </div>
-  <br/>
-  <%= form.submit %>
+  <%= form.submit class: "btn btn-primary" %>
 <% end %>

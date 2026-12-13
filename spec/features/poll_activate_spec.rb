@@ -21,6 +21,25 @@ RSpec.feature "PollActivates", type: :feature do
       click_on "Cold call"
       expect(page.text).to match(/Random student: student\d+@colgate.edu/)
     end
+
+    it "toggles poll responses with an accessible button", js: true do
+      course = FactoryBot.create(:course)
+      instructor = FactoryBot.create(:admin)
+      course.instructors << instructor
+      question = FactoryBot.create(:numeric_question, course: course)
+      poll = question.new_poll(isopen: true, round: 1).tap(&:save!)
+      sign_in instructor
+      visit course_question_poll_path(course, question, poll)
+
+      expect(page).to have_css('button[aria-expanded="false"]', text: "Responses:")
+      expect(page).to have_no_css("#responses", visible: true)
+      click_button "Responses"
+      expect(page).to have_css('button[aria-expanded="true"]', text: "Responses:")
+      expect(page).to have_css("#responses", visible: true)
+      click_button "Responses"
+      expect(page).to have_css('button[aria-expanded="false"]', text: "Responses:")
+      expect(page).to have_no_css("#responses", visible: true)
+    end
   end
 
   describe "active poll visibility for student", js: false do
