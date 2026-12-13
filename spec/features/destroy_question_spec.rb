@@ -18,14 +18,14 @@ RSpec.feature "NewQuestions", type: :feature do
       select "NumericQuestion", from: "question_type"
       find("trix-editor").set("question content")
       click_on "Create Question"
-      expect(page.text).to match(/NEWQ/)
-      expect(page.current_path).to eq(course_questions_path(@c))
+      expect(page).to have_text("NEWQ created")
+      expect(page).to have_current_path(course_questions_path(@c))
       dismiss_confirm { click_on "Delete" }
       expect(page).to have_text("NEWQ")
       expect(Question.exists?(qname: "NEWQ")).to be true
       accept_confirm { click_on "Delete" }
       expect(page).to have_text("NEWQ destroyed")
-      expect(page.current_path).to eq(course_questions_path(@c))
+      expect(page).to have_current_path(course_questions_path(@c))
     end
   end
 end
