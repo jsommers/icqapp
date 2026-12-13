@@ -8,6 +8,7 @@ gem "rails", "8.1.4.1"
 gem "rack", "~> 2.2.8"
 
 # The original asset pipeline for Rails [https://github.com/rails/sprockets-rails]
+gem "sprockets", ">= 4.3"
 gem "sprockets-rails"
 
 # Use the Puma web server [https://github.com/puma/puma]
@@ -95,3 +96,5 @@ gem "logger", "~> 1.6"
 gem "fiddle", "~> 1.1"
 
 gem "ostruct", "~> 0.6.0"
+
+gem "json", "< 3"
