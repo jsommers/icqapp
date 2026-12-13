@@ -72,6 +72,11 @@ body {
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .pulse-live::after { animation: none; }
+  .floating-card { transition: none; }
+}
+
 
 @keyframes pulse-ring {
   0%, 100% { opacity: 0.8; transform: scale(1); }
@@ -86,12 +91,18 @@ body {
   text-transform: uppercase;
   letter-spacing: 0.05em;
 
-  &.active { background-color: var(--accent); color: white; }
+  &.active { background-color: var(--accent); color: var(--text-main); }
   &.inactive { background-color: var(--border-color); color: var(--text-muted); }
 }
 
 // Override Bootstrap primary
 .btn-primary {
+  --bs-btn-bg: var(--primary);
+  --bs-btn-border-color: var(--primary);
+  --bs-btn-hover-bg: var(--primary-dark);
+  --bs-btn-hover-border-color: var(--primary-dark);
+  --bs-btn-active-bg: var(--primary-dark);
+  --bs-btn-active-border-color: var(--primary-dark);
   background-color: var(--primary);
   border-color: var(--primary);
   &:hover {

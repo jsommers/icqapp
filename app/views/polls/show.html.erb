@@ -30,9 +30,9 @@
               <%= "#{question_type(@question.type)} question --- " %>
             </span>
             <% if @poll.isopen %>
-              <span class="badge badge-success">open</span>
+              <span class="badge bg-success">open</span>
             <% else %>
-              <span class="badge badge-danger">closed</span>
+              <span class="badge bg-danger">closed</span>
             <% end %>
           </h6>
         <% end %>
@@ -63,19 +63,19 @@
 
   <div data-controller="poll-result">
     <h5>
-      <span data-action="click->poll-result#toggle">
-        <%= octicon "unfold", :height => 32, :id => "responseunfold" %>
-      </span>
-      <span>Responses:</span>
+      <button type="button" class="btn btn-link p-0 text-decoration-none" data-action="poll-result#toggle" data-poll-result-target="toggle" aria-expanded="false" aria-controls="responses">
+        <%= octicon "unfold", :height => 24, :id => "responseunfold", "aria-hidden": true %>
+        Responses:
+      </button>
 
-      <%= turbo_stream_from 'poll_responses_channel' %>
+      <%= turbo_stream_from @poll, :responses %>
 
       <%= render partial: 'poll_response_count', locals: { poll_response_count: @poll_response_count } %>
 
       <span><%= link_to "Cold call", course_question_poll_path(@course, @question, @poll, :coldcall => true), :method => :get, :class => "btn btn-sm btn-secondary" %></span>
     </h5>
 
-    <div class="hidden" id="responses"
+    <div hidden id="responses"
            data-poll-result-target="responses"
            data-qtype="<%= @question.type %>"
            data-responses="<%= @responses_json %>">

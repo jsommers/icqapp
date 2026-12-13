@@ -7,11 +7,11 @@ class ColdCallsController < ApplicationController
   end
 
   def edit
-    @coldcall = ColdCall.find(params[:id])
+    @coldcall = @course.cold_calls.find(params[:id])
   end
 
   def update
-    @coldcall = ColdCall.find(params[:id])
+    @coldcall = @course.cold_calls.find(params[:id])
     respond_to do |format|
       if @coldcall.update(cold_call_params)
         format.html {

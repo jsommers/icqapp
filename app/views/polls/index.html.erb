@@ -62,7 +62,7 @@
           <%= button_to "Notify", poll_notify_path(p), :class => "btn btn-primary", :id => "notify" %>
         </td>
         <td>
-          <%= link_to "Delete", course_question_poll_path(@course, @question, p), method: :delete, data: { turbo_method: "delete" }, :class => "btn btn-danger" %>
+          <%= button_to "Delete", course_question_poll_path(@course, @question, p), method: :delete, data: { turbo_confirm: "Delete this poll and all its responses?" }, class: "btn btn-danger" %>
         </td>
       </tr>
     <% end %>

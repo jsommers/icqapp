@@ -2,13 +2,10 @@ import { Controller } from "@hotwired/stimulus"
 
 // Connects to data-controller="poll-result"
 export default class extends Controller {
-  static targets = ["responses"]
+  static targets = ["responses", "toggle"]
 
   toggle() {
-    if (this.responsesTarget.style["display"] === "block") {
-      this.responsesTarget.style["display"] = "none"
-    } else {
-      this.responsesTarget.style["display"] = "block"
-    }
+    this.responsesTarget.hidden = !this.responsesTarget.hidden
+    this.toggleTarget.setAttribute("aria-expanded", String(!this.responsesTarget.hidden))
   }
 }
