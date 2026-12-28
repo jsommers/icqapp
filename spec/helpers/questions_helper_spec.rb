@@ -12,4 +12,13 @@ RSpec.describe QuestionsHelper, type: :helper do
       expect(question_types).to eq(%w{MultiChoiceQuestion NumericQuestion FreeResponseQuestion})
     end
   end
+
+  describe "question_input" do
+    it "ties each multiple choice label to its radio button" do
+      q = FactoryBot.create(:multi_choice_question, course: FactoryBot.create(:course), content: "1: one<br>2: two")
+      html = Capybara.string(question_input(q, nil))
+      expect(html).to have_field("1: one", type: "radio")
+      expect(html).to have_field("2: two", type: "radio")
+    end
+  end
 end

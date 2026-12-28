@@ -46,7 +46,7 @@ module QuestionsHelper
         input_id = "response_#{opt}"
         h = { class: "form-check-input", id: input_id }
         t = radio_button_tag('response', opt, opt == curr, **h)
-        t += label_tag(input_id, opt, class: "form-check-label ms-2")
+        t += label_tag(nil, opt, for: input_id, class: "form-check-label ms-2")
         s = s + "<div class='form-check d-flex align-items-center mb-2'>" + t + "</div>"
       end
       s.html_safe
