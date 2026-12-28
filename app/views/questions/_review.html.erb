@@ -1,0 +1,27 @@
+<% question = review.question %>
+<article class="floating-card">
+  <div class="d-flex justify-content-between align-items-start gap-3">
+    <h3 class="h5 fw-bold text-primary"><%= question.qname %></h3>
+    <%= review_status_badge(review.status) %>
+  </div>
+  <p class="small text-muted">
+    <%= octicon question_icon(question.type), height: 14, class: "me-1" %><%= question_type(question.type) %>
+  </p>
+  <div class="mb-3"><%= question.content %></div>
+  <%= link_to "Practice", course_question_path(@course, question), class: "btn btn-outline-primary btn-sm mb-3", "aria-label": "Practice: #{question.qname}" %>
+  <details>
+    <summary>Show answer and your responses</summary>
+    <dl class="mt-2 mb-0">
+      <dt>Answer</dt>
+      <dd><%= recorded_answer(question) %></dd>
+      <dt>Your responses</dt>
+      <% if review.responses_by_round.empty? %>
+        <dd class="mb-0">No responses</dd>
+      <% end %>
+      <% review.responses_by_round.each do |round, response| %>
+        <%# response[:response] is the text as submitted; #response turns numeric ones into floats %>
+        <dd class="mb-0">Round <%= round %>: <%= response[:response] %></dd>
+      <% end %>
+    </dl>
+  </details>
+</article>

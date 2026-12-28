@@ -3,29 +3,46 @@
     <li class="breadcrumb-item">
       <%= link_to "Courses", courses_path %>
     </li>
-    <li class="breadcrumb-item active">
-      <%= @course.name %>
+    <li class="breadcrumb-item">
+      <%= link_to @course.name, course_path(@course) %>
     </li>
+    <li class="breadcrumb-item active">Past questions</li>
   </ol>
   <div class="mb-4">
-    <h1 class="h3 fw-bold text-primary"><%= @course.name %></h1>
-    <p class="text-muted"><%= @course.daytime %></p>
-    <h2 class="h4">Past questions</h2>
+    <h1 class="h3 fw-bold text-primary">Past questions</h1>
+    <p class="text-muted"><%= @course.name %> &bull; <%= @course.daytime %></p>
   </div>
-  <% if @questions.empty? %>
-    <p class="floating-card text-muted">There are no questions yet.</p>
-  <% end %>
-  <% @questions.each do |q| %>
-    <article class="floating-card">
-      <h3 class="h5 fw-bold text-primary"><%= q.qname %></h3>
-      <p class="small text-muted"><%= question_type(q.type) %> &bull; <%= time_tag q.created_at.localtime, format: "%Y/%m/%d" %></p>
-      <div class="mb-3"><%= q.content %></div>
-      <dl class="mb-0">
-        <dt>Answer</dt>
-        <dd><%= q.answer.presence || "Not provided" %></dd>
-        <dt>Your Response(s)</dt>
-        <dd class="mb-0"><%= student_responses(q) %></dd>
-      </dl>
-    </article>
+
+  <% if !@any_reviews %>
+    <p class="floating-card text-muted">There is nothing to review yet. Questions appear here after their poll closes.</p>
+  <% else %>
+    <%= form_with url: course_questions_path(@course), method: :get, class: "row g-2 align-items-end mb-4" do |f| %>
+      <div class="col-12 col-md-5">
+        <%= f.label :q, "Search", class: "form-label small fw-semibold" %>
+        <%= f.search_field :q, value: @filters[:q], class: "form-control" %>
+      </div>
+      <div class="col-6 col-md-2">
+        <%= f.label :type, "Type", class: "form-label small fw-semibold" %>
+        <%= f.select :type, options_for_select(question_types.map { |t| [question_type(t), t] }, @filters[:type]), { include_blank: "All" }, class: "form-select" %>
+      </div>
+      <div class="col-6 col-md-2">
+        <%= f.label :status, "Status", class: "form-label small fw-semibold" %>
+        <%= f.select :status, options_for_select(review_status_options, @filters[:status]), { include_blank: "All" }, class: "form-select" %>
+      </div>
+      <div class="col-12 col-md-3">
+        <%= f.button "Filter", type: "submit", name: nil, class: "btn btn-primary" %>
+        <%= link_to "Clear", course_questions_path(@course), class: "btn btn-link" %>
+      </div>
+    <% end %>
+
+    <% if @reviews_by_date.empty? %>
+      <p class="floating-card text-muted">No questions match these filters.</p>
+    <% end %>
+    <% @reviews_by_date.each do |date, reviews| %>
+      <section>
+        <h2 class="h5 text-muted"><%= time_tag date, format: "%b %d, %Y" %></h2>
+        <%= render partial: "questions/review", collection: reviews %>
+      </section>
+    <% end %>
   <% end %>
 </div>

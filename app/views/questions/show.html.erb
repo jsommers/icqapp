@@ -1,0 +1,53 @@
+<div id="main">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item">
+      <%= link_to "Courses", courses_path %>
+    </li>
+    <li class="breadcrumb-item">
+      <%= link_to @course.name, course_path(@course) %>
+    </li>
+    <li class="breadcrumb-item">
+      <%= link_to "Past questions", course_questions_path(@course) %>
+    </li>
+    <li class="breadcrumb-item active">Practice</li>
+  </ol>
+
+  <div class="floating-card">
+    <h1 class="h4 fw-bold text-primary"><%= @question.qname %></h1>
+    <p class="small text-muted">Practice attempts are not saved.</p>
+    <div class="mb-4"><%= @question.content %></div>
+
+    <%= form_with url: course_question_path(@course, @question), method: :get do |f| %>
+      <div class="mb-3">
+        <% if @question.type == "MultiChoiceQuestion" %>
+          <fieldset>
+            <legend class="fs-6 fw-semibold">Choose a response</legend>
+            <%= question_input(@question, @attempt) %>
+          </fieldset>
+        <% else %>
+          <%= label_tag :response, @question.prompt, class: "form-label fw-semibold" %>
+          <%= question_input(@question, @attempt) %>
+        <% end %>
+      </div>
+      <%= f.button "Check answer", type: "submit", name: nil, class: "btn btn-primary" %>
+    <% end %>
+
+    <% if @attempt %>
+      <div class="alert <%= { true => 'alert-success', false => 'alert-danger', nil => 'alert-secondary' }[@correct] %> mt-4 mb-0" role="status">
+        <% if @correct %>
+          <strong>Correct!</strong>
+        <% elsif @correct == false %>
+          <strong>Not quite.</strong>
+        <% elsif @question.answer.present? %>
+          <strong>Compare your response with the answer.</strong>
+        <% end %>
+        <div>Answer: <%= recorded_answer(@question) %></div>
+      </div>
+    <% else %>
+      <details class="mt-4">
+        <summary>Show answer</summary>
+        <p class="mt-2 mb-0"><%= recorded_answer(@question) %></p>
+      </details>
+    <% end %>
+  </div>
+</div>

@@ -1,12 +1,22 @@
 module QuestionsHelper
-  def student_responses(q)
-    rr = PollResponse.joins(:poll).where("polls.question_id" => q.id).where("poll_responses.user_id" => current_user).select(:response)
-    if rr.length == 0
-      "No responses"
-    else
-      out = rr.collect { |rec| rec.response }.join(',')
-      "#{rr.length} response: #{out}"
-    end
+  REVIEW_STATUSES = {
+    correct: ["Correct", "bg-success"],
+    missed: ["Missed", "bg-danger"],
+    unanswered: ["Not answered", "bg-secondary"],
+    ungraded: ["Ungraded", "bg-light text-dark border"]
+  }.freeze
+
+  def review_status_badge(status)
+    label, css = REVIEW_STATUSES.fetch(status)
+    tag.span(label, class: "badge #{css}")
+  end
+
+  def review_status_options
+    REVIEW_STATUSES.map { |status, (label, _)| [label, status] }
+  end
+
+  def recorded_answer(question)
+    question.answer.presence || "Answer not provided"
   end
 
   def question_type(t)

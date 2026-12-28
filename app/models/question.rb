@@ -7,6 +7,12 @@ class Question < ApplicationRecord
   validates_associated :course
   validate :content_length
 
+  # Questions students may review: polled at least once, with no poll open now.
+  scope :reviewable, -> {
+    polled = Poll.where.not(question_id: nil)
+    where(id: polled.select(:question_id)).where.not(id: polled.active.select(:question_id))
+  }
+
   def active_poll
     polls.active.first
   end

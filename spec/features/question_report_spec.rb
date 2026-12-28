@@ -100,8 +100,9 @@ RSpec.feature "Attendance", type: :feature do
       visit course_path(c)
       click_on "Review past questions"
       expect(page.current_path).to eq(course_questions_path(c))
-      expect(page.text).to match(/Your Response\(s\)/)
-      expect(page.text).to match(/No responses/)
+      expect(page).to have_css("article", text: "Not answered")
+      find("summary", text: "Show answer").click
+      expect(page).to have_text("No responses")
     end
 
     it "should show past poll responses (with response)" do
@@ -121,8 +122,10 @@ RSpec.feature "Attendance", type: :feature do
       visit course_path(c)
       click_on "Review past questions"
       expect(page.current_path).to eq(course_questions_path(c))
-      expect(page.text).to match(/Your Response\(s\)/)
-      expect(page.text).to match(/1 response/)
+      expect(page).to have_css("article", text: "Correct")
+      expect(page).to have_no_css("dd", text: "Round 1: 42")
+      find("summary", text: "Show answer").click
+      expect(page).to have_css("dd", text: "Round 1: 42")
     end
   end
 end
