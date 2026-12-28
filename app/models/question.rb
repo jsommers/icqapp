@@ -25,7 +25,12 @@ class Question < ApplicationRecord
 
 protected
   def content_length
-    if type == 'MultiChoiceQuestion' && content.to_plain_text.length < 5
+    return unless type == 'MultiChoiceQuestion'
+
+    # Options can be as short as "A" and "B", so length only matters without
+    # at least two of them.
+    text = content.to_plain_text
+    if text.length < 5 && text.lines.count(&:present?) < 2
       errors.add(:content, "missing sufficient length")
     end
   end

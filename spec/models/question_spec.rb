@@ -43,4 +43,20 @@ RSpec.describe Question, type: :model do
         expect(q.active_poll).to be nil
     end
   end
+
+  describe "multiple choice content" do
+    def question(content)
+      MultiChoiceQuestion.new(qname: "q", course: FactoryBot.create(:course), content: content)
+    end
+
+    it "accepts two short options" do
+      expect(question("A<br>B")).to be_valid
+    end
+
+    it "rejects missing content or a single short option" do
+      expect(question("")).not_to be_valid
+      expect(question("A")).not_to be_valid
+      expect(question("A<br><br>")).not_to be_valid
+    end
+  end
 end
