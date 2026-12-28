@@ -26,6 +26,9 @@
 <div class="mb-4">
   <div class="d-flex justify-content-between align-items-center mb-3">
     <h2 class="h4 fw-bold mb-0">Questions</h2>
+    <%= link_to new_course_practice_path(@course), class: "btn btn-primary d-flex align-items-center shadow-sm ms-auto me-2" do %>
+      <%= octicon "book", class: "me-2", height: 16 %> Practice bank
+    <% end %>
     <%= turbo_frame_tag 'create_form', target: "_top" do %>
       <%= link_to new_course_question_path(@course), class: "btn btn-primary d-flex align-items-center shadow-sm" do %>
         <%= octicon "plus", class: "me-2", height: 16 %> Create a new question

@@ -10,7 +10,7 @@ class QuestionsController < ApplicationController
       @reviews_by_date = reviews.select { |r| r.matches?(**@filters) }.group_by(&:last_polled_on)
       render 'student_index' and return
     end
-    @questions = @course.questions.order(:type)
+    @questions = @course.questions.in_class.order(:type)
   end
 
   # Practice a past question. Attempts are graded but never saved.

@@ -13,6 +13,14 @@ Admins also need to be seeded.  No signups are allowed.
 
 See `NOTES.md` for some implementation notes.
 
+## Practice bank
+
+Instructors can upload questions for students to practice without a poll: open the course's
+question list, choose "Practice bank", and upload a JSON file made by `ruql_to_icq.rb` (from a
+RuQL question file). Uploading a file again updates its questions; nothing is deleted. Attempts
+are graded but not saved. A practice question stays out of the main question list and the
+question report until it is used in a poll, and students can't see it while its poll is open.
+
 ## License
 
 Copyright 2019-2023 Joel Sommers. All rights reserved.

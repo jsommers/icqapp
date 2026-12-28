@@ -8,7 +8,7 @@
     <%= octicon question_icon(question.type), height: 14, class: "me-1" %><%= question_type(question.type) %>
   </p>
   <div class="mb-3"><%= question.content %></div>
-  <%= link_to "Practice", course_question_path(@course, question), class: "btn btn-outline-primary btn-sm mb-3", "aria-label": "Practice: #{question.qname}" %>
+  <%= link_to "Practice", course_question_path(@course, question), class: "btn btn-primary btn-sm mb-3", "aria-label": "Practice: #{question.qname}" %>
   <details>
     <summary>Show answer and your responses</summary>
     <dl class="mt-2 mb-0">

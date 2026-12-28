@@ -1,0 +1,43 @@
+<div id="main">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item">
+      <%= link_to "Courses", courses_path %>
+    </li>
+    <li class="breadcrumb-item">
+      <%= link_to @course.name, course_path(@course) %>
+    </li>
+    <li class="breadcrumb-item active">Practice</li>
+  </ol>
+
+  <% if @question.nil? %>
+    <p class="floating-card text-muted">There are no practice questions yet.</p>
+  <% else %>
+    <%= form_with url: course_practice_path(@course), method: :get, class: "row g-2 align-items-end mb-4" do |f| %>
+      <div class="col-8 col-md-5">
+        <%= f.label :topic, "Topic", class: "form-label small fw-semibold" %>
+        <%= f.select :topic, options_for_select(@tag_counts.map { |t, n| ["#{t} (#{n})", t] }, @topic), { include_blank: "All topics (#{@total})" }, class: "form-select" %>
+      </div>
+      <div class="col-4">
+        <%= f.button "Start", type: "submit", name: nil, class: "btn btn-primary" %>
+      </div>
+    <% end %>
+
+    <div class="floating-card">
+      <p class="small text-muted mb-2">Question <%= @position + 1 %> of <%= @count %> &bull; Practice attempts are not saved.</p>
+      <h1 class="h4 fw-bold text-primary mb-4"><%= with_code(@question.qname) %></h1>
+
+      <%= render "questions/practice", question: @question, attempt: @attempt, correct: @correct,
+            url: course_practice_path(@course),
+            hidden: { topic: @topic, seed: @seed, question: @question.id } %>
+
+      <div class="mt-4">
+        <% if @next_id %>
+          <%= link_to "Next question", course_practice_path(@course, topic: @topic, seed: @seed, question: @next_id), class: "btn btn-primary" %>
+        <% else %>
+          <p class="mb-2">That was the last question on this topic.</p>
+          <%= link_to "Start over in a new order", course_practice_path(@course, topic: @topic), class: "btn btn-primary" %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>

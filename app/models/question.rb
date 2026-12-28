@@ -13,6 +13,17 @@ class Question < ApplicationRecord
     where(id: polled.select(:question_id)).where.not(id: polled.active.select(:question_id))
   }
 
+  # The practice bank: questions uploaded for students to try without a poll.
+  serialize :tags, type: Array, coder: JSON
+  scope :practice, -> { where(practice: true) }
+
+  # Practice questions students may see now. One that's being polled is hidden
+  # until the poll closes, so that its answer isn't given away.
+  scope :practicable, -> { practice.where.not(id: Poll.active.where.not(question_id: nil).select(:question_id)) }
+
+  # Everything but practice questions that have never been used in a poll.
+  scope :in_class, -> { where(practice: false).or(where(id: Poll.where.not(question_id: nil).select(:question_id))) }
+
   def active_poll
     polls.active.first
   end

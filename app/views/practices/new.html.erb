@@ -1,0 +1,58 @@
+<div id="main">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item">
+      <%= link_to "Courses", courses_path %>
+    </li>
+    <li class="breadcrumb-item">
+      <%= link_to @course.name, course_questions_path(@course) %>
+    </li>
+    <li class="breadcrumb-item active">Practice bank</li>
+  </ol>
+
+  <% if @import %>
+    <div class="alert <%= @import.rejected.any? ? 'alert-warning' : 'alert-success' %>" role="status">
+      <strong><%= @import.added %> added, <%= @import.updated %> updated, <%= @import.unchanged %> unchanged, <%= @import.rejected.length %> rejected.</strong>
+      <% if @import.rejected.any? %>
+        <ul class="mb-0 mt-2">
+          <% @import.rejected.each do |text, reason| %>
+            <li><%= text %>: <%= reason %></li>
+          <% end %>
+        </ul>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= form_with url: course_practice_path(@course), method: :post, multipart: true, data: { turbo: false }, class: "floating-card mb-4" do |f| %>
+    <h1 class="h4 fw-bold text-primary">Practice bank</h1>
+    <p class="text-muted">
+      Students can practice these questions right away, without a poll. Uploading a file again updates
+      its questions; nothing is deleted.
+    </p>
+    <div class="mb-3">
+      <%= f.label :file, "Question file (JSON from ruql_to_icq.rb)", class: "form-label fw-semibold" %>
+      <%= f.file_field :file, accept: ".json,application/json", required: true, class: "form-control" %>
+    </div>
+    <%= f.submit "Upload", class: "btn btn-primary" %>
+    <%= link_to "See it as students do", course_practice_path(@course), class: "btn btn-link" %>
+  <% end %>
+
+  <h2 class="h5 fw-bold"><%= pluralize(@questions.length, "question") %> in the bank</h2>
+  <% if @questions.any? %>
+    <table class="table table-sm align-middle">
+      <thead>
+        <tr><th scope="col">Question</th><th scope="col">Answer</th><th scope="col">Tags</th><th scope="col">Polls</th><th scope="col"></th></tr>
+      </thead>
+      <tbody>
+        <% @questions.each do |question| %>
+          <tr>
+            <td><%= link_to question.qname, course_question_polls_path(@course, question) %></td>
+            <td><%= question.answer %></td>
+            <td class="small text-muted"><%= question.tags.join(", ") %></td>
+            <td><%= question.polls.size %></td>
+            <td><%= button_to "Delete", course_question_path(@course, question), method: :delete, class: "btn btn-link btn-sm text-danger p-0", data: { turbo_confirm: "Delete this question and all its polls and responses?" } %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</div>

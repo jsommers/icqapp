@@ -1,5 +1,8 @@
 <div id="main">
-  <%= link_to "Review past questions", course_questions_path(@course), :class => "btn btn-outline-primary" %>
+  <%= link_to "Review past questions", course_questions_path(@course), :class => "btn btn-primary" %>
+  <% if @course.questions.practicable.exists? %>
+    <%= link_to "Practice", course_practice_path(@course), :class => "btn btn-primary" %>
+  <% end %>
 
   <%= turbo_stream_from @course, :attendance %>
   <%= render :partial => 'attendance', locals: {course: @course, checked_in: @checked_in} %>
