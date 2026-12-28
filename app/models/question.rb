@@ -11,6 +11,12 @@ class Question < ApplicationRecord
     polls.active.first
   end
 
+  # true or false if the response can be graded against the recorded answer,
+  # nil if it can't (no usable answer, or a type that isn't auto-graded).
+  def correct?(_response)
+    nil
+  end
+
 protected
   def content_length
     if type == 'MultiChoiceQuestion' && content.to_plain_text.length < 5

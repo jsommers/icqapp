@@ -39,6 +39,41 @@ RSpec.feature "Attendance", type: :feature do
       expect(page.text).to match(/Question report for A Course/)
     end
 
+    # The report's cell for the single student's response to a single poll.
+    def reported_score(question, response)
+      admin = FactoryBot.create(:admin)
+      sign_in admin
+      c = question.course
+      c.instructors << admin
+      s = FactoryBot.create(:student)
+      c.students << s
+      p = question.new_poll(:isopen => false, :round => 1)
+      p.save!
+      p.new_response(:response => response, :user => s).save!
+      visit question_report_path(c)
+      page.all("table tr").last.all("td").last.text
+    end
+
+    it "should score numeric responses by value" do
+      q = FactoryBot.create(:numeric_question, :course => FactoryBot.create(:course), :answer => "42")
+      expect(reported_score(q, "42")).to eq("1")
+    end
+
+    it "should score a wrong numeric response as incorrect" do
+      q = FactoryBot.create(:numeric_question, :course => FactoryBot.create(:course), :answer => "42")
+      expect(reported_score(q, "41")).to eq("0")
+    end
+
+    it "should mark a numeric response ungraded if the answer isn't a number" do
+      q = FactoryBot.create(:numeric_question, :course => FactoryBot.create(:course), :answer => "about five")
+      expect(reported_score(q, "5")).to eq("!")
+    end
+
+    it "should still score multiple choice responses by exact match" do
+      q = FactoryBot.create(:multi_choice_question, :course => FactoryBot.create(:course), :content => "one<br>two", :answer => "Two")
+      expect(reported_score(q, "two")).to eq("0")
+    end
+
     it "should not allow a student to get to the question report" do
       admin = FactoryBot.create(:admin)
       c = FactoryBot.create(:course)

@@ -4,9 +4,7 @@ class MultiChoicePoll < Poll
   end
 
   def options
-    opts = []
-    self.question.content.to_plain_text.each_line {|l| opts << l.strip }
-    opts
+    question.options
   end
 
   def responses

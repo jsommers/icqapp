@@ -13,5 +13,13 @@ RSpec.describe PollsHelper, type: :helper do
       expect(q).to receive(:answer) { "0" }
       expect(row_class(q, "1")).to eq("")
     end
+
+    it "should compare numeric answers by value" do
+      q = NumericQuestion.new(answer: "42")
+      expect(row_class(q, "42")).to eq("correct")
+      expect(row_class(q, "42.0")).to eq("correct")
+      expect(row_class(q, 42.0)).to eq("correct")
+      expect(row_class(q, "41")).to eq("")
+    end
   end
 end

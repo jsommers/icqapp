@@ -84,11 +84,7 @@ class CoursesController < ApplicationController
       thisrow = [q.created_at.strftime("%Y-%m-%d"), q.id, poll.id, q.type[0]]
       students.each do |s|
         resp = responses_by_user[s.id]&.first
-        thisrow << if resp
-          q.answer ? (q.answer == resp.response ? "1" : "0") : "!"
-        else
-          "-"
-        end
+        thisrow << (resp ? report_mark(q, resp.response) : "-")
       end
       thisrow
     end
@@ -159,6 +155,14 @@ class CoursesController < ApplicationController
   end
 
 private
+
+  # "1" correct, "0" incorrect, "!" no answer to grade against
+  def report_mark(question, response)
+    return "!" if question.answer.nil?
+
+    correct = question.is_a?(NumericQuestion) ? question.correct?(response) : question.answer == response
+    { true => "1", false => "0", nil => "!" }[correct]
+  end
 
   def instructor_index
     redirect_to course_questions_path(@course) if current_user.admin?
