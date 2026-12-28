@@ -75,9 +75,8 @@ RSpec.feature "PollActivates", type: :feature do
       sign_in admin
       visit course_question_poll_path(c, q, p)
       expect(page.text).to match(/Q1/)
-      #assert_emails 1 do
-        click_on "Notify"
-      #end
+      expect { click_on "Notify" }
+        .to have_enqueued_mail(PollNotifyMailer, :notify_email).with(params: { user: admin, poll: p }, args: [])
     end
 
     it "an active free response should be visible" do

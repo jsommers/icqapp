@@ -46,8 +46,8 @@ RSpec.feature "NewQuestions", type: :feature do
       find("trix-editor").set("question content")
       # fill_in "question_content", :with => "question content"
       click_on "Create Question"
-      expect(page.text).to match(/NEWQ/)
-      expect(page.current_path).to eq(course_questions_path(@c))
+      expect(page).to have_css("#question_list", text: "NEWQ")
+      expect(page).to have_current_path(course_questions_path(@c))
     end
 
     it "should succeed if qname and question are included for free response" do
@@ -57,8 +57,8 @@ RSpec.feature "NewQuestions", type: :feature do
       select "FreeResponseQuestion", from: "question_type"
       find("trix-editor").set("question content")
       click_on "Create Question"
-      expect(page.current_path).to eq(course_questions_path(@c))
-      expect(page.text).to match(/NEWQ/)
+      expect(page).to have_current_path(course_questions_path(@c))
+      expect(page).to have_css("#question_list", text: "NEWQ")
     end
 
     it "should succeed if both qname and qcontent are included for multichoice" do
@@ -68,8 +68,8 @@ RSpec.feature "NewQuestions", type: :feature do
       select "MultiChoiceQuestion", from: "question_type"
       find("trix-editor").set("question content")
       click_on "Create Question"
-      expect(page.current_path).to eq(course_questions_path(@c))
-      expect(page.text).to match(/NEWQ/)
+      expect(page).to have_current_path(course_questions_path(@c))
+      expect(page).to have_css("#question_list", text: "NEWQ")
     end
   end
 end

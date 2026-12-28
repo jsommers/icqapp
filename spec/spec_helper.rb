@@ -3,8 +3,8 @@ require 'simplecov'
 require 'capybara/rspec'
 
 SimpleCov.start do
+  enable_coverage :branch
   add_filter '/spec/'
-  add_filter '/app/controllers/users/'
   add_filter '/config/'
 end
 

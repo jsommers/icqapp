@@ -107,11 +107,11 @@ RSpec.describe PollsController, type: :controller do
       delete :destroy, :params => {:course_id => c.id, :question_id => q.id, :id => p.id}
       expect(response).to have_http_status(:redirect)
       expect(response).to redirect_to(course_question_polls_path(c, q))
-      expect { Poll.find(p.id) }.to raise_error { ActiveRecord::RecordNotFound }
+      expect { Poll.find(p.id) }.to raise_error(ActiveRecord::RecordNotFound)
     end
   end
 
-  describe "GET #notify" do
+  describe "POST #notify" do
     it "should send a notification email for poll responses" do
       a = FactoryBot.create(:admin)
       c = FactoryBot.create(:course) 
@@ -120,7 +120,9 @@ RSpec.describe PollsController, type: :controller do
       q = c.questions.create(:qname => "question", :type => "NumericQuestion", :content => "question text")
       p = q.new_poll(:isopen => false, :round => 1)
       p.save
-      expect(response).to be_ok
+      expect { post :notify, :params => {:id => p.id} }
+        .to have_enqueued_mail(PollNotifyMailer, :notify_email).with(:params => {:user => a, :poll => p}, :args => [])
+      expect(response).to redirect_to(course_question_poll_path(c, q, p))
     end
   end
 end
