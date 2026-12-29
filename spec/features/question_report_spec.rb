@@ -79,9 +79,13 @@ RSpec.feature "Attendance", type: :feature do
       c = FactoryBot.create(:course)
       s = FactoryBot.create(:student)
       c.students << s
-      sign_in s
-      visit question_report_path(c)
-      expect(page.current_path).to eq(courses_path)
+      # The index forwards students to a course that's meeting now, so pick a
+      # time outside of class (a Wednesday; the course meets TR).
+      travel_to Time.new(2026, 9, 2, 9, 0) do
+        sign_in s
+        visit question_report_path(c)
+        expect(page.current_path).to eq(courses_path)
+      end
     end
   end
 
