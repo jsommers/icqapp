@@ -107,14 +107,6 @@ RSpec.feature "Student question review", type: :feature do
       expect(page).to have_text("delay")
     end
 
-    it "can reveal the answer without an attempt" do
-      q = polled(:free_response_question, "Define latency", answer: "delay")
-      visit course_question_path(course, q)
-      expect(page).to have_no_css("details p", text: "delay")
-      find("summary", text: "Show answer").click
-      expect(page).to have_css("details p", text: "delay")
-    end
-
     it "says so when no answer was recorded" do
       q = polled(:numeric_question, "Count", answer: nil)
       visit course_question_path(course, q)

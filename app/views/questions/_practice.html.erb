@@ -31,12 +31,4 @@
       <div class="mt-2"><%= with_code(question.explanation) %></div>
     <% end %>
   </div>
-<% else %>
-  <details class="mt-4">
-    <summary>Show answer</summary>
-    <p class="mt-2 mb-0"><%= recorded_answer(question) %></p>
-    <% if question.explanation.present? %>
-      <p class="mt-2 mb-0"><%= with_code(question.explanation) %></p>
-    <% end %>
-  </details>
 <% end %>
