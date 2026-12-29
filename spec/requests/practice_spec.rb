@@ -121,6 +121,125 @@ RSpec.describe "Practice bank", type: :request do
     end
   end
 
+  describe "generated questions" do
+    let(:versions) { [10, 20, 30].map { |n| { "text" => "Double #{n}?", "answer" => (2 * n).to_s, "explanation" => "#{n} + #{n}" } } }
+    let!(:q) { practice("Double 10?", answer: "20", versions: versions) }
+    let(:page) { Nokogiri::HTML(response.body) }
+    before { sign_in student }
+
+    def attempt(**params)
+      get course_practice_path(course), params: { question: q.id, **params }
+      Nokogiri::HTML(response.body)
+    end
+
+    it "shows a version and grades against that one, saving nothing" do
+      get course_practice_path(course)
+      shown = page.at_css("#main h1").text
+      index = page.at_css("input[name=version]")["value"].to_i
+      expect(shown).to eq(versions[index]["text"])
+
+      expect { attempt(version: 2, response: "60") }
+        .to change(PollResponse, :count).by(0).and change(Poll, :count).by(0).and change(Question, :count).by(0)
+      expect(response.body).to include("Double 30?", "Correct!", "30 + 30")
+      attempt(version: 2, response: "20")
+      expect(response.body).to include("Double 30?", "Not quite.")
+    end
+
+    it "offers a different version of the same question" do
+      link = attempt(version: 1).css("a").find { |a| a.text == "Try another version" }
+      get link["href"]
+      expect(page.at_css("#main h1").text).to match(/Double [13]0\?/)
+      expect(response.body).to include("Question 1 of 1")
+    end
+
+    it "doesn't grade without a valid version" do
+      [nil, "3", "-1", "x", { a: 1 }].each do |version|
+        attempt(version: version, response: "20")
+        expect(response.body).to match(/Double \d0\?/)
+        expect(response.body).not_to match(/Correct!|Not quite/)
+      end
+    end
+
+    it "doesn't offer another version when there is only one" do
+      q.update!(versions: versions.take(1))
+      attempt(version: 0)
+      expect(response.body).not_to include("Try another version")
+    end
+  end
+
+  describe "short answer questions" do
+    let(:q) do
+      ShortAnswerQuestion.create!(course: course, qname: "31 in hex?", answer: "0x1F", practice: true, bank_key: "h", tags: ["hex"])
+    end
+
+    it "are graded for students" do
+      sign_in student
+      get course_practice_path(course), params: { question: q.id, response: "1f" }
+      expect(response.body).to include("Correct!", 'type="text"')
+    end
+
+    it "work in a poll and its report" do
+      p = poll(q)
+      p.new_response(response: "0x1f", user: student).save!
+      sign_in admin
+      get course_question_poll_path(course, q, p)
+      expect(Nokogiri::HTML(response.body).at_css("#responses tr.correct").text).to include("0x1f")
+      get question_report_path(course)
+      expect(controller.instance_variable_get(:@response_matrix).first.last).to eq("1")
+    end
+  end
+
+  describe "choosing questions to delete" do
+    let!(:masks) { practice("mask one", tags: %w[c masks]) }
+    let!(:heap) { practice("heap one", tags: %w[c heap], versions: [{ "text" => "heap one", "answer" => "42" }]) }
+    let(:names) { Nokogiri::HTML(response.body).css("tbody td:nth-child(2) a").map(&:text) }
+
+    def remove(*questions, **params)
+      delete course_practice_path(course), params: { ids: questions.map(&:id), **params }
+    end
+
+    it "filters by tag, and shows everything for an unknown tag" do
+      sign_in admin
+      get new_course_practice_path(course), params: { tag: "masks" }
+      expect(names).to eq(["mask one"])
+      expect(response.body).to include("c (2)", "heap (1)", "2 questions in the bank")
+      get new_course_practice_path(course), params: { tag: "nope" }
+      expect(Nokogiri::HTML(response.body).css("tbody tr").length).to eq(2)
+      expect(response.body).to include("1 version")
+    end
+
+    it "deletes the selected questions with their polls and keeps the filter" do
+      poll(masks)
+      sign_in admin
+      expect { remove(masks, tag: "c") }.to change(Question, :count).by(-1).and change(Poll, :count).by(-1)
+      expect(response).to redirect_to(new_course_practice_path(course, tag: "c"))
+      expect(flash[:notice]).to eq("1 question deleted")
+      expect(course.questions).to eq([heap])
+    end
+
+    it "deletes several at once, or none" do
+      sign_in admin
+      expect { delete course_practice_path(course) }.not_to change(Question, :count)
+      expect(flash[:notice]).to eq("0 questions deleted")
+      expect { remove(masks, heap) }.to change(Question, :count).by(-2)
+      expect(response).to redirect_to(new_course_practice_path(course))
+    end
+
+    it "ignores in-class questions and other courses" do
+      in_class = FactoryBot.create(:numeric_question, course: course)
+      other = FactoryBot.create(:course, name: "Other")
+      elsewhere = FactoryBot.create(:numeric_question, course: other, practice: true)
+      sign_in admin
+      expect { remove(in_class, elsewhere) }.not_to change(Question, :count)
+    end
+
+    it "is not for students" do
+      sign_in student
+      expect { remove(masks) }.not_to change(Question, :count)
+      expect(response).to redirect_to(courses_path)
+    end
+  end
+
   describe "as an instructor" do
     before { sign_in admin }
 

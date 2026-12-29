@@ -160,8 +160,7 @@ private
   def report_mark(question, response)
     return "!" if question.answer.nil?
 
-    correct = question.is_a?(NumericQuestion) ? question.correct?(response) : question.answer == response
-    { true => "1", false => "0", nil => "!" }[correct]
+    { true => "1", false => "0", nil => "!" }[helpers.response_correct?(question, response)]
   end
 
   def instructor_index
