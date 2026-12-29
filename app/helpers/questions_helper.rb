@@ -27,7 +27,7 @@ module QuestionsHelper
   def question_icon(t)
     m = t.match(/^(\w+)Question$/)
     return nil unless m
-    icons = { multichoice: 'list-ordered', numeric: 'graph', freeresponse: 'quote' }
+    icons = { multichoice: 'list-ordered', numeric: 'graph', freeresponse: 'quote', shortanswer: 'pencil' }
     icons[m[1].downcase.to_sym]
   end
 
@@ -52,6 +52,8 @@ module QuestionsHelper
       s.html_safe
     when "NumericQuestion"
       number_field_tag :response, curr, step: 0.01, class: "form-control shadow-sm", placeholder: "Enter a number..."
+    when "ShortAnswerQuestion"
+      text_field_tag :response, curr, class: "form-control shadow-sm", autocomplete: "off", autocapitalize: "off", spellcheck: false, placeholder: "Type your answer..."
     when "FreeResponseQuestion"
       text_area_tag :response, curr, class: "form-control shadow-sm", rows: 3, placeholder: "Type your response here..."
     end

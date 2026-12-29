@@ -21,6 +21,12 @@ RuQL question file). Uploading a file again updates its questions; nothing is de
 are graded but not saved. A practice question stays out of the main question list and the
 question report until it is used in a poll, and students can't see it while its poll is open.
 
+A `computed` block in the RuQL file becomes one question with many versions, made when the file is
+converted. Students get a random version and can try another; a poll uses the first. The answer can
+be a number, text such as `0x1F` (when the formula gives a String), or generated choices.
+
+On the "Practice bank" page, questions can be filtered by tag and deleted several at a time.
+
 ## License
 
 Copyright 2019-2023 Joel Sommers. All rights reserved.

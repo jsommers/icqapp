@@ -24,17 +24,20 @@
 
     <div class="floating-card">
       <p class="small text-muted mb-2">Question <%= @position + 1 %> of <%= @count %> &bull; Practice attempts are not saved.</p>
-      <h1 class="h4 fw-bold text-primary mb-4"><%= with_code(@question.qname) %></h1>
+      <h1 class="h4 fw-bold text-primary mb-4"><%= with_code(@shown.qname) %></h1>
 
-      <%= render "questions/practice", question: @question, attempt: @attempt, correct: @correct,
+      <%= render "questions/practice", question: @shown, attempt: @attempt, correct: @correct,
             url: course_practice_path(@course),
-            hidden: { topic: @topic, seed: @seed, question: @question.id } %>
+            hidden: { topic: @topic, seed: @seed, question: @question.id, version: @version }.compact %>
 
       <div class="mt-4">
+        <% if @other_version %>
+          <%= link_to "Try another version", course_practice_path(@course, topic: @topic, seed: @seed, question: @question.id, version: @other_version), class: "btn btn-secondary" %>
+        <% end %>
         <% if @next_id %>
           <%= link_to "Next question", course_practice_path(@course, topic: @topic, seed: @seed, question: @next_id), class: "btn btn-primary" %>
         <% else %>
-          <p class="mb-2">That was the last question on this topic.</p>
+          <p class="mt-3 mb-2">That was the last question on this topic.</p>
           <%= link_to "Start over in a new order", course_practice_path(@course, topic: @topic), class: "btn btn-primary" %>
         <% end %>
       </div>

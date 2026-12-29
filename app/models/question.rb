@@ -24,6 +24,30 @@ class Question < ApplicationRecord
   # Everything but practice questions that have never been used in a poll.
   scope :in_class, -> { where(practice: false).or(where(id: Poll.where.not(question_id: nil).select(:question_id))) }
 
+  # Generated practice questions have many versions with different numbers, each a
+  # hash of "text", "answer", and maybe "options" and "explanation". The question's
+  # own fields are those of the first version, which is what a poll uses.
+  serialize :versions, type: Array, coder: JSON
+
+  # Multiple choice options as content: one per line.
+  def self.options_html(options)
+    options.map { |o| ERB::Util.html_escape(o) }.join("<br>")
+  end
+
+  # An unsaved copy of the question with the given version's fields, or the
+  # question itself if it has no versions.
+  def version(index)
+    return self if versions.empty?
+
+    fields = versions.fetch(index)
+    dup.tap do |copy|
+      copy.assign_attributes(
+        qname: fields["text"], answer: fields["answer"], explanation: fields["explanation"],
+        content: Question.options_html(fields["options"] || [])
+      )
+    end
+  end
+
   def active_poll
     polls.active.first
   end

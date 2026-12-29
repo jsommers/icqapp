@@ -1,7 +1,7 @@
 Rails.application.routes.draw do
   root to: "courses#index"
   resources :courses, :only => [:index, :show] do
-    resource :practice, :only => [:show, :new, :create]
+    resource :practice, :only => [:show, :new, :create, :destroy]
     resources :cold_calls, :only => [:index, :edit, :update]
     resources :questions, :only => [:index, :show, :new, :create, :destroy] do
       resources :polls, :only => [:index, :show, :create, :update, :destroy] do

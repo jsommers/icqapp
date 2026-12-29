@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_140000) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.text "body"
     t.datetime "created_at", null: false
@@ -162,6 +162,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_150000) do
     t.string "bank_key"
     t.text "tags"
     t.text "explanation"
+    t.text "versions"
     t.index ["course_id", "bank_key"], name: "index_questions_on_course_id_and_bank_key", unique: true
     t.index ["course_id"], name: "index_questions_on_course_id"
   end
