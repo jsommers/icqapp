@@ -1,6 +1,7 @@
 Rails.application.routes.draw do
   root to: "courses#index"
   resources :courses, :only => [:index, :show] do
+    get "practice/bank", to: "practices#index", as: :practice_bank
     resource :practice, :only => [:show, :new, :create, :destroy]
     resources :cold_calls, :only => [:index, :edit, :update]
     resources :questions, :only => [:index, :show, :new, :create, :destroy] do

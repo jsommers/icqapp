@@ -109,6 +109,8 @@ RSpec.describe "Practice bank", type: :request do
     end
 
     it "cannot upload" do
+      get course_practice_bank_path(course)
+      expect(response).to redirect_to(courses_path)
       get new_course_practice_path(course)
       expect(response).to redirect_to(courses_path)
       expect { upload(bank(choice)) }.not_to change(Question, :count)
@@ -200,10 +202,10 @@ RSpec.describe "Practice bank", type: :request do
 
     it "filters by tag, and shows everything for an unknown tag" do
       sign_in admin
-      get new_course_practice_path(course), params: { tag: "masks" }
+      get course_practice_bank_path(course), params: { tag: "masks" }
       expect(names).to eq(["mask one"])
       expect(response.body).to include("c (2)", "heap (1)", "2 questions in the bank")
-      get new_course_practice_path(course), params: { tag: "nope" }
+      get course_practice_bank_path(course), params: { tag: "nope" }
       expect(Nokogiri::HTML(response.body).css("tbody tr").length).to eq(2)
       expect(response.body).to include("1 version")
     end
@@ -212,7 +214,7 @@ RSpec.describe "Practice bank", type: :request do
       poll(masks)
       sign_in admin
       expect { remove(masks, tag: "c") }.to change(Question, :count).by(-1).and change(Poll, :count).by(-1)
-      expect(response).to redirect_to(new_course_practice_path(course, tag: "c"))
+      expect(response).to redirect_to(course_practice_bank_path(course, tag: "c"))
       expect(flash[:notice]).to eq("1 question deleted")
       expect(course.questions).to eq([heap])
     end
@@ -222,7 +224,7 @@ RSpec.describe "Practice bank", type: :request do
       expect { delete course_practice_path(course) }.not_to change(Question, :count)
       expect(flash[:notice]).to eq("0 questions deleted")
       expect { remove(masks, heap) }.to change(Question, :count).by(-2)
-      expect(response).to redirect_to(new_course_practice_path(course))
+      expect(response).to redirect_to(course_practice_bank_path(course))
     end
 
     it "ignores in-class questions and other courses" do
@@ -258,18 +260,23 @@ RSpec.describe "Practice bank", type: :request do
     it "shows the upload page and the bank, linked from the question list" do
       practice("in the bank")
       get course_questions_path(course)
-      expect(response.body).to include(new_course_practice_path(course))
-      get new_course_practice_path(course)
+      expect(response.body).to include(course_practice_bank_path(course))
+      get course_practice_bank_path(course)
       expect(response).to have_http_status(:success)
       expect(response.body).to include("in the bank", "1 question in the bank")
     end
 
     it "changes nothing when the file is bad or missing" do
       expect { upload("oops") }.not_to change(Question, :count)
-      expect(response).to redirect_to(new_course_practice_path(course))
+      expect(response).to redirect_to(course_practice_bank_path(course))
       expect(flash[:warning]).to include("not valid JSON")
       post course_practice_path(course)
       expect(flash[:warning]).to include("Choose a file")
+    end
+
+    it "redirects the old upload URL to the bank with its filter" do
+      get new_course_practice_path(course), params: { tag: "masks" }
+      expect(response).to redirect_to(course_practice_bank_path(course, tag: "masks"))
     end
 
     it "cannot upload to a course they don't teach" do

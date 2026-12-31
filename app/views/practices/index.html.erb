@@ -38,7 +38,7 @@
 
   <h2 class="h5 fw-bold"><%= pluralize(@total, "question") %> in the bank</h2>
   <% if @total.positive? %>
-    <%= form_with url: new_course_practice_path(@course), method: :get, class: "row g-2 align-items-end mb-3" do |f| %>
+    <%= form_with url: course_practice_bank_path(@course), method: :get, class: "row g-2 align-items-end mb-3" do |f| %>
       <div class="col-8 col-md-5">
         <%= f.label :tag, "Tag", class: "form-label small fw-semibold" %>
         <%= f.select :tag, options_for_select(@tag_counts.map { |t, n| ["#{t} (#{n})", t] }, @tag), { include_blank: "All tags (#{@total})" }, class: "form-select" %>
@@ -58,14 +58,14 @@
       <table class="table table-sm align-middle">
         <thead>
           <tr>
-            <th scope="col"><%= check_box_tag nil, nil, false, id: "select-all", class: "form-check-input", "aria-label": "Select all", autocomplete: "off", data: { bulk_select_target: "all", action: "bulk-select#toggleAll" } %></th>
+            <th scope="col"><%= check_box_tag nil, nil, false, id: "select-all", class: "form-check-input", "aria-label": "Select all", autocomplete: "off", data: { bulk_select_target: "all", action: "change->bulk-select#toggleAll" } %></th>
             <th scope="col">Question</th><th scope="col">Answer</th><th scope="col">Tags</th><th scope="col">Polls</th><th scope="col"></th>
           </tr>
         </thead>
         <tbody>
           <% @questions.each do |question| %>
             <tr>
-              <td><%= check_box_tag "ids[]", question.id, false, id: "select-#{question.id}", form: "bulk-delete", class: "form-check-input", "aria-label": "Select #{question.qname}", autocomplete: "off", data: { bulk_select_target: "item", action: "bulk-select#update" } %></td>
+              <td><%= check_box_tag "ids[]", question.id, false, id: "select-#{question.id}", form: "bulk-delete", class: "form-check-input", "aria-label": "Select #{question.qname}", autocomplete: "off", data: { bulk_select_target: "item", action: "change->bulk-select#update" } %></td>
               <td>
                 <%= link_to question.qname, course_question_polls_path(@course, question) %>
                 <% if question.versions.any? %>

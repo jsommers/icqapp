@@ -1,6 +1,6 @@
 class PracticesController < ApplicationController
   before_action :verify_course_enrollment
-  before_action :redirect_if_student, only: [:new, :create, :destroy]
+  before_action :redirect_if_student, only: [:index, :new, :create, :destroy]
 
   # One practice question at a time, in an order fixed by a seed so that "Next
   # question" goes through the whole topic. Attempts are graded but never saved.
@@ -28,7 +28,7 @@ class PracticesController < ApplicationController
   end
 
   # Instructors' page for uploading questions and seeing what's in the bank.
-  def new
+  def index
     questions = @course.questions.practice.order(:id).includes(:polls).to_a
     @total = questions.length
     @tag_counts = count_tags(questions.map(&:tags))
@@ -37,16 +37,20 @@ class PracticesController < ApplicationController
     @questions = questions.select { |q| @tag.empty? || q.tags.include?(@tag) }
   end
 
+  def new
+    redirect_to course_practice_bank_path(@course, tag: params[:tag].presence)
+  end
+
   def create
     file = params[:file]
     raise PracticeImport::InvalidFile, "Choose a file to upload" unless file.respond_to?(:read)
 
     @import = PracticeImport.new(@course, file.read).run
-    new
-    render :new
+    index
+    render :index
   rescue PracticeImport::InvalidFile => e
     flash[:warning] = "Nothing was uploaded: #{e.message}"
-    redirect_to new_course_practice_path(@course)
+    redirect_to course_practice_bank_path(@course)
   end
 
   # Deletes the selected questions of the bank.
@@ -54,7 +58,7 @@ class PracticesController < ApplicationController
     ids = params.permit(ids: [])[:ids] || []
     deleted = Question.transaction { @course.questions.practice.where(id: ids).destroy_all }
     flash[:notice] = "#{helpers.pluralize(deleted.length, 'question')} deleted"
-    redirect_to new_course_practice_path(@course, tag: params[:tag].presence), status: :see_other
+    redirect_to course_practice_bank_path(@course, tag: params[:tag].presence), status: :see_other
   end
 
   private
